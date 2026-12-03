@@ -744,6 +744,11 @@ def check_coverage_snapshot(con, rep: Report) -> None:
             have = {r[0] for r in con.execute(
                 f'SELECT DISTINCT session_key FROM "{table}"').fetchall()}
             scoped = [s for s in sessions if in_scope(scope, s[2])]
+            if table == "silver_session_result":
+                # Practice/testing results never feed the model and OpenF1
+                # often publishes none; only Race/Sprint/Quali gaps matter.
+                scoped = [s for s in scoped
+                          if not str(s[2]).startswith(("Practice", "Day"))]
             entry["scope"] = scope
             entry["in_scope"] = len(scoped)
             entry["missing_sessions"] = sum(
